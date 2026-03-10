@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Studio - Centered Design System</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient-bg"></div>
+<div class="toast-center" id="toast">
+  <span class="toast-icon">✓</span>
+  <span>Copied to clipboard</span>
+</div>
+
+<div class="app-container">
+  <!-- Centered Header -->
+  <div class="header-center">
+    <h1>Color Studio</h1>
+    <p class="subtitle">Professional color tools - Hex lookup, color wheel, and printing press library</p>
+  </div>
+  
+  <!-- Centered Input -->
+  <div class="input-wrapper">
+    <span class="hex-prefix">#</span>
+    <input type="text" id="hexInput" class="hex-input" placeholder="6366F1" maxlength="6" value="6366F1" />
+  </div>
+  
+  <!-- Main Grid - Centered Layout -->
+  <div class="main-grid">
+    <!-- Left Column -->
+    <div class="center-column card">
+      <div class="card-header">
+        <span>🎨</span> Color preview
+      </div>
+      <div class="card-content">
+        <div class="preview-circle" id="colorPreview" style="background:#6366f1;"></div>
+        
+        <div class="text-center mb-4">
+          <div class="text-2xl font-bold" id="colorName">Royal Blue</div>
+          <div class="text-sm text-gray-500" id="colorCategory">Blue · Vibrant</div>
+        </div>
+        
+        <div class="values-grid">
+          <div class="value-item" onclick="copyText(this)" data-value="#6366F1">
+            <div class="value-label">HEX</div>
+            <div class="value-text" id="valHex">#6366F1</div>
+          </div>
+          <div class="value-item" onclick="copyText(this)" data-value="rgb(99,102,241)">
+            <div class="value-label">RGB</div>
+            <div class="value-text" id="valRgb">99,102,241</div>
+          </div>
+          <div class="value-item" onclick="copyText(this)" data-value="hsl(239,86%,67%)">
+            <div class="value-label">HSL</div>
+            <div class="value-text" id="valHsl">239°,86%,67%</div>
+          </div>
+          <div class="value-item" onclick="copyText(this)" data-value="cmyk(59,58,0,5)">
+            <div class="value-label">CMYK</div>
+            <div class="value-text" id="valCmyk">59,58,0,5</div>
+          </div>
+        </div>
+        
+        <div>
+          <div class="section-title-center">Shades</div>
+          <div class="shades-container" id="shadesBar"></div>
+        </div>
+        
+        <div class="mt-4">
+          <div class="section-title-center">Recent</div>
+          <div class="history-row" id="historyBar"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Center Column - Color Wheel -->
+    <div class="center-column card">
+      <div class="card-header">
+        <span>🎯</span> Color wheel
+      </div>
+      <div class="card-content">
+        <div class="wheel-container">
+          <canvas class="wheel-canvas" id="colorWheel" width="240" height="240"></canvas>
+          <div class="wheel-cursor-center" id="wheelCursor" style="left:120px;top:120px;"></div>
+        </div>
+        
+        <div class="slider-center">
+          <input type="range" id="brightnessSlider" class="brightness-slider" min="0" max="100" value="100" />
+        </div>
+        
+        <div class="selected-color-bar">
+          <div class="selected-swatch" id="wheelPickedColor" style="background:#fff;"></div>
+          <div class="flex-1">
+            <div class="font-semibold" id="wheelColorName">White</div>
+            <div class="text-xs text-gray-500 font-mono" id="wheelHexVal">#FFFFFF</div>
+          </div>
+          <button onclick="sendWheelColorToInput()" class="px-10 pt-6 pb-6 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-full text-sm font-medium transition-all hover:scale-105">
+            Apply
+          </button>
+        </div>
+        
+        <div class="mt-4">
+          <div class="section-title-center">Harmonies</div>
+          <div class="harmonies-grid" id="harmonies"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right Column - Analysis -->
+    <div class="center-column card">
+      <div class="card-header">
+        <span>📊</span> Analysis
+      </div>
+      <div class="card-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value-large" id="brightnessVal">58%</div>
+            <div class="text-xs text-gray-500 mt-1" id="brightnessLabel">Brightness</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value-large" id="tempVal">Cool</div>
+            <div class="text-xs text-gray-500 mt-1" id="tempLabel">Temperature</div>
+          </div>
+        </div>
+        
+        <div class="contrast-row">
+          <div class="contrast-box" id="contrastWhite" style="background:#6366f1;color:#fff;">Aa</div>
+          <div class="contrast-box" id="contrastBlack" style="background:#6366f1;color:#000;">Aa</div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500 mb-4">
+          <span id="ratioWhite">On white: 4.5:1</span>
+          <span id="ratioBlack">On black: 4.5:1</span>
+        </div>
+        
+        <div class="bg-[rgba(18,18,24,0.6)] rounded-2xl p-4 mb-4 border border-white/5">
+          <div class="text-xs text-gray-500 mb-2">PRESS MATCH</div>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl border-2 border-white/10" id="closestPressColor" style="background:#6366f1;"></div>
+            <div>
+              <div class="font-semibold" id="closestPressName">PANTONE 2726 C</div>
+              <div class="text-xs text-gray-500 font-mono" id="closestPressHex">#6366F1</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-[rgba(18,18,24,0.6)] rounded-2xl p-4 mb-4 border border-white/5">
+          <div class="text-xs text-gray-500 mb-2">WEB SAFE</div>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl border-2 border-white/10" id="webSafePreview" style="background:#6666FF;"></div>
+            <div>
+              <div class="font-mono font-semibold" id="webSafeName">#6666FF</div>
+              <div class="text-xs text-gray-500">Nearest web-safe</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-[rgba(18,18,24,0.6)] rounded-2xl p-4 border border-white/5">
+          <div class="text-xs text-gray-500 mb-2">CSS</div>
+          <pre class="text-xs text-green-400 bg-black/40 rounded-xl p-3 font-mono overflow-x-auto" id="cssUsage">background: #6366F1;
+color: #6366F1;
+border: 2px solid #6366F1;</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Divider -->
+  <div class="divider"></div>
+  
+  <!-- Printing Press Section - Centered -->
+  <div class="press-section card">
+    <div class="press-header">
+      <div class="card-header" style="padding:0;">
+        <span>🖨️</span> Printing press library
+      </div>
+      
+      <div class="search-wrapper">
+        <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <input type="text" id="pressSearch" class="search-input" placeholder="Search colors..." />
+      </div>
+    </div>
+    
+    <div class="tabs-center" id="categoryTabs"></div>
+    
+    <div class="press-grid-center" id="pressGrid"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
